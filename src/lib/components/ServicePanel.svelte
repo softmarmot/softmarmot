@@ -67,7 +67,7 @@
         onpointerdown={(e) => (pointer = e.pointerType)}
         onclick={toggle}
         onmouseenter={() => reroll()}
-        class="panel group flex w-full cursor-pointer flex-col gap-3 border border-white/15 p-6 text-left outline-none transition-colors duration-300
+        class="panel group flex w-full cursor-default flex-col gap-3 border border-white/15 p-6 text-left outline-none transition-colors duration-300
             hover:border-indigo-400/60 focus-visible:border-indigo-400/60 aria-expanded:border-indigo-400/60"
         class:seen
         {@attach fullyVisible(() => (seen = true))}
