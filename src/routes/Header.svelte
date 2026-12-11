@@ -6,12 +6,46 @@ const items = ['home', 'services', 'work', 'about', 'contact'];
 
 let menuOpen = $state(false);
 
+// The section currently on screen, so its menu item can be highlighted
+let active = $state('home');
+
+function updateActive() {
+    const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    // A section counts as current once its top passes a line a third of the way down the screen
+    const line = header + (window.innerHeight - header) / 3;
+    let current = items[0];
+    for (const id of items) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+    }
+    // At the very bottom the last section is current, even if it is too short to reach the line
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        current = items[items.length - 1];
+    }
+    active = current;
+}
+
+let frame = 0;
+function onScroll() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(updateActive);
+}
+
+$effect(() => {
+    updateActive();
+});
+
 // Skip the open/close transitions for people who prefer reduced motion
 const motion = (ms: number) =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') menuOpen = false; }} />
+<svelte:window
+        onkeydown={(e) => { if (e.key === 'Escape') menuOpen = false; }}
+        onscroll={onScroll}
+        onresize={onScroll}
+        onhashchange={onScroll}
+/>
 
 <header class="sticky top-0 z-20 mb-12 border-b border-white/15 bg-slate-800 py-4 lg:py-6">
     <div class="flex justify-between items-center">
@@ -23,7 +57,7 @@ const motion = (ms: number) =>
 
         <ul class="hidden lg:flex gap-8 text-lg">
             {#each items as item (item)}
-                <NavItem href="#{item}">{item}</NavItem>
+                <NavItem href="#{item}" isActive={active === item}>{item}</NavItem>
             {/each}
         </ul>
 
@@ -54,7 +88,7 @@ const motion = (ms: number) =>
                 out:fade={{ duration: motion(150) }}
         >
             {#each items as item (item)}
-                <NavItem href="#{item}" onclick={() => (menuOpen = false)}>{item}</NavItem>
+                <NavItem href="#{item}" isActive={active === item} onclick={() => (menuOpen = false)}>{item}</NavItem>
             {/each}
         </ul>
     {/if}
